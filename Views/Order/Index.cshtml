@@ -39,19 +39,22 @@
                                 {
                                     <span class="badge bg-warning text-dark">Новый</span>
                                 }
+                                else if (order.Status == "processing")
+                                {
+                                    <span class="badge bg-info text-dark">В обработке</span>
+                                }
                                 else if (order.Status == "completed")
                                 {
                                     <span class="badge bg-success">Выполнен</span>
+                                }
+                                else if (order.Status == "cancelled")
+                                {
+                                    <span class="badge bg-danger">Отменён</span>
                                 }
                                 else
                                 {
                                     <span class="badge bg-secondary">@order.Status</span>
                                 }
-                            </td>
-                            <td>
-                                <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
-                                    Подробнее
-                                </a>
                             </td>
                         </tr>
                     }

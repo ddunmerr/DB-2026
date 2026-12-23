@@ -19,12 +19,10 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Уникальный отзыв на товар от пользователя
         modelBuilder.Entity<Review>()
             .HasIndex(r => new { r.CustomerId, r.ProductId })
             .IsUnique();
 
-        // Один отзыв = рейтинг 1..5
         modelBuilder.Entity<Review>()
             .Property(r => r.Rating);
     }

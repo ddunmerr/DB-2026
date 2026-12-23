@@ -1,4 +1,7 @@
 -- Все товары с категориями
+
+USE pc_shop
+
 SELECT p.id, p.title, p.brand, p.image_url, p.price, c.title AS category
 FROM product p
 JOIN category c ON c.id = p.category_id;

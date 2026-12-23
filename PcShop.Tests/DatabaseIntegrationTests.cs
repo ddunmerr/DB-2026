@@ -1,8 +1,11 @@
-﻿using FluentAssertions;
+﻿using Castle.Core.Resource;
+using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PcShop.Data;
 using PcShop.Models.Entities;
+using System.Threading.Tasks;
+using Xunit;
 
 namespace PcShop.Tests;
 
@@ -67,7 +70,7 @@ public class DatabaseIntegrationTests : IDisposable
         // Arrange: Создаем пользователя, категорию и товар с начальной ценой 30000
         var customer = new Customer { Email = "test@test.com", Name = "Test", PasswordHash = "hash" };
         _context.Customers.Add(customer);
-        
+
         var category = new Category { Title = "CPU" };
         _context.Categories.Add(category);
         await _context.SaveChangesAsync();
@@ -76,15 +79,20 @@ public class DatabaseIntegrationTests : IDisposable
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
 
-        // Создаем сборку с этим товаром
+        // Создаем сборку и сохраняем её ОТДЕЛЬНО, чтобы получить Id
         var build = new Build { CustomerId = customer.Id, IsActive = true };
         _context.Builds.Add(build);
+        await _context.SaveChangesAsync(); // ← ВАЖНО: сохраняем Build перед добавлением BuildItem
+
+        // Теперь добавляем BuildItem с корректным BuildId
         _context.BuildItems.Add(new BuildItem { BuildId = build.Id, ProductId = product.Id, Quantity = 1 });
         await _context.SaveChangesAsync();
 
         // Act: Имитируем оформление заказа (копирование в OrderItem с фиксацией цены)
         var order = new Order { CustomerId = customer.Id, Status = "new" };
         _context.Orders.Add(order);
+        await _context.SaveChangesAsync(); // ← Сохраняем Order перед добавлением OrderItem
+
         _context.OrderItems.Add(new OrderItem { OrderId = order.Id, ProductId = product.Id, Quantity = 1, PriceAtPurchase = product.Price });
         await _context.SaveChangesAsync();
 
@@ -95,7 +103,7 @@ public class DatabaseIntegrationTests : IDisposable
         // Assert: Проверяем, что в заказе сохранилась старая цена (30000), а не новая (35000)
         var savedOrderItem = await _context.OrderItems.FirstOrDefaultAsync(oi => oi.OrderId == order.Id);
         savedOrderItem.Should().NotBeNull();
-        savedOrderItem!.PriceAtPurchase.Should().Be(30000); 
+        savedOrderItem!.PriceAtPurchase.Should().Be(30000);
     }
 
     /// <summary>
