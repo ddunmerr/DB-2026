@@ -10,10 +10,6 @@ public class Category
 
     [Required, MaxLength(255)]
     public string Title { get; set; } = string.Empty;
-
-    public int? ParentId { get; set; }
-    public Category? Parent { get; set; }
-
-    public ICollection<Category> Children { get; set; } = new List<Category>();
+    
     public ICollection<Product> Products { get; set; } = new List<Product>();
 }

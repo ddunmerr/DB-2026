@@ -14,7 +14,6 @@ public class HomeController : Controller
     {
         // Показываем популярные категории
         var categories = await _db.Categories
-            .Where(c => c.ParentId != null)
             .ToListAsync();
 
         ViewBag.Categories = categories;

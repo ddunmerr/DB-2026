@@ -46,7 +46,6 @@ public class CatalogController : Controller
 
         // Получаем категории
         var categories = await _db.Categories
-            .Where(c => c.ParentId != null)
             .ToListAsync();
 
         ViewBag.CurrentCategoryId = categoryId;

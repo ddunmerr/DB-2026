@@ -21,7 +21,7 @@ public class ReviewController : Controller
         var userId = GetCurrentUserId();
 
         // Проверка: не оставлял ли пользователь уже отзыв на этот товар
-        var existingReview = _db.Reviews.Any(r => r.CustomerId == userId && r.ProductId == productId);
+        var existingReview = _db.Reviews.Any(r => r.AccountId == userId && r.ProductId == productId);
         if (existingReview)
         {
             TempData["Error"] = "Вы уже оставили отзыв на этот товар. Вы можете его отредактировать в карточке товара.";
@@ -53,7 +53,7 @@ public class ReviewController : Controller
         var userId = GetCurrentUserId();
 
         // Двойная проверка на уровне БД перед сохранением
-        var exists = await _db.Reviews.AnyAsync(r => r.CustomerId == userId && r.ProductId == vm.ProductId);
+        var exists = await _db.Reviews.AnyAsync(r => r.AccountId == userId && r.ProductId == vm.ProductId);
         if (exists)
         {
             ModelState.AddModelError("", "Вы уже оставили отзыв на этот товар.");
@@ -62,7 +62,7 @@ public class ReviewController : Controller
 
         var review = new Review
         {
-            CustomerId = userId,
+            AccountId = userId,
             ProductId = vm.ProductId,
             Rating = vm.Rating,
             Text = vm.Text,
@@ -89,7 +89,7 @@ public class ReviewController : Controller
             return NotFound();
 
         // Защита: пользователь может редактировать только свои отзывы
-        if (review.CustomerId != userId)
+        if (review.AccountId != userId)
             return Forbid();
 
         var vm = new ReviewEditViewModel
@@ -119,7 +119,7 @@ public class ReviewController : Controller
             return NotFound();
 
         // Повторная проверка прав на уровне POST-запроса
-        if (review.CustomerId != userId)
+        if (review.AccountId != userId)
             return Forbid();
 
         review.Rating = vm.Rating;
@@ -141,7 +141,7 @@ public class ReviewController : Controller
 
         if (review == null)
             return NotFound();
-        if (review.CustomerId != userId)
+        if (review.AccountId != userId)
             return Forbid();
 
         var productId = review.ProductId;

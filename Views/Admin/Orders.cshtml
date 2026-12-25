@@ -19,7 +19,7 @@
             var total = order.Items.Sum(i => i.PriceAtPurchase * i.Quantity);
             <tr>
                 <td><strong>#@order.Id</strong></td>
-                <td>@order.Customer?.Name</td>
+                <td>@order.Account?.Name</td>
                 <td>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
                 <td>@total.ToString("C")</td>
                 <td>

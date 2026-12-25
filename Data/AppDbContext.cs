@@ -9,7 +9,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
-    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Build> Builds => Set<Build>();
     public DbSet<BuildItem> BuildItems => Set<BuildItem>();
     public DbSet<Order> Orders => Set<Order>();
@@ -20,7 +20,7 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Review>()
-            .HasIndex(r => new { r.CustomerId, r.ProductId })
+            .HasIndex(r => new { r.AccountId, r.ProductId })
             .IsUnique();
 
         modelBuilder.Entity<Review>()

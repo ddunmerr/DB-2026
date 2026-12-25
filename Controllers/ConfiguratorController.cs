@@ -32,7 +32,6 @@ public class ConfiguratorController : Controller
             .ThenInclude(p => p.Category)
             .ToListAsync();
         var categories = await _db.Categories
-            .Where(c => c.ParentId != null) // только дочерние (Комплектующие)
             .ToListAsync();
         var warnings = await _compat.GetBottleneckWarningsAsync(
             items.Select(i => i.Product!).Where(p => p != null));
@@ -245,7 +244,7 @@ public class ConfiguratorController : Controller
         // 3. Если всё отлично, создаем Заказ
         var order = new Order
         {
-            CustomerId = userId,
+            AccountId = userId,
             Status = "new",
             CreatedAt = DateTime.UtcNow
         };
@@ -295,11 +294,11 @@ public class ConfiguratorController : Controller
     private async Task<Build> GetOrCreateActiveBuildAsync(int userId)
     {
         var build = await _db.Builds
-            .FirstOrDefaultAsync(b => b.CustomerId == userId && b.IsActive);
+            .FirstOrDefaultAsync(b => b.AccountId == userId);
 
         if (build == null)
         {
-            build = new Build { CustomerId = userId, IsActive = true };
+            build = new Build { AccountId = userId};
             _db.Builds.Add(build);
             await _db.SaveChangesAsync();
         }

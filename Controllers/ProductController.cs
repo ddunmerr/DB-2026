@@ -29,8 +29,8 @@ public class ProductController : Controller
                 Rating = r.Rating,
                 Text = r.Text,
                 CreatedAt = r.CreatedAt,
-                AuthorName = r.Customer!.Name,
-                CustomerId = r.CustomerId
+                AuthorName = r.Account!.Name,
+                AccountId = r.AccountId
             })
             .ToListAsync();
 
@@ -50,7 +50,7 @@ public class ProductController : Controller
         {
             Product = product,
             Reviews = reviews,
-            UserReview = reviews.FirstOrDefault(r => r.CustomerId == currentUserId),
+            UserReview = reviews.FirstOrDefault(r => r.AccountId == currentUserId),
             AverageRating = reviews.Count > 0 ? reviews.Average(r => r.Rating) : 0,
             PriceHistory = priceHistory
         };

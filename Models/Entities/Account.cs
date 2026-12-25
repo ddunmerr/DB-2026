@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PcShop.Models.Entities;
 
-[Table("Customer")]
-public class Customer
+[Table("Account")]
+public class Account
 {
     public int Id { get; set; }
 
@@ -18,7 +18,7 @@ public class Customer
     public string PasswordHash { get; set; } = string.Empty;
 
     [MaxLength(50)]
-    public string Role { get; set; } = "customer";
+    public string Role { get; set; } = "Account";
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

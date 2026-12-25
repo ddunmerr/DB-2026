@@ -68,8 +68,8 @@ public class DatabaseIntegrationTests : IDisposable
     public async Task CreateOrder_ShouldCopyBuildItemsWithFixedPrice()
     {
         // Arrange: Создаем пользователя, категорию и товар с начальной ценой 30000
-        var customer = new Customer { Email = "test@test.com", Name = "Test", PasswordHash = "hash" };
-        _context.Customers.Add(customer);
+        var Account = new Account { Email = "test@test.com", Name = "Test", PasswordHash = "hash" };
+        _context.Accounts.Add(Account);
 
         var category = new Category { Title = "CPU" };
         _context.Categories.Add(category);
@@ -80,7 +80,7 @@ public class DatabaseIntegrationTests : IDisposable
         await _context.SaveChangesAsync();
 
         // Создаем сборку и сохраняем её ОТДЕЛЬНО, чтобы получить Id
-        var build = new Build { CustomerId = customer.Id, IsActive = true };
+        var build = new Build { AccountId = Account.Id};
         _context.Builds.Add(build);
         await _context.SaveChangesAsync(); // ← ВАЖНО: сохраняем Build перед добавлением BuildItem
 
@@ -89,7 +89,7 @@ public class DatabaseIntegrationTests : IDisposable
         await _context.SaveChangesAsync();
 
         // Act: Имитируем оформление заказа (копирование в OrderItem с фиксацией цены)
-        var order = new Order { CustomerId = customer.Id, Status = "new" };
+        var order = new Order { AccountId = Account.Id, Status = "new" };
         _context.Orders.Add(order);
         await _context.SaveChangesAsync(); // ← Сохраняем Order перед добавлением OrderItem
 
@@ -114,8 +114,8 @@ public class DatabaseIntegrationTests : IDisposable
     public async Task AddReview_ShouldEnforceUniqueConstraint()
     {
         // Arrange: Создаем пользователя и товар
-        var customer = new Customer { Email = "user@test.com", Name = "User", PasswordHash = "hash" };
-        _context.Customers.Add(customer);
+        var Account = new Account { Email = "user@test.com", Name = "User", PasswordHash = "hash" };
+        _context.Accounts.Add(Account);
         
         var category = new Category { Title = "GPU" };
         _context.Categories.Add(category);
@@ -126,13 +126,13 @@ public class DatabaseIntegrationTests : IDisposable
         await _context.SaveChangesAsync();
 
         // Добавляем первый отзыв (должен пройти успешно)
-        var review1 = new Review { CustomerId = customer.Id, ProductId = product.Id, Rating = 5, Text = "Great!" };
+        var review1 = new Review { AccountId = Account.Id, ProductId = product.Id, Rating = 5, Text = "Great!" };
         _context.Reviews.Add(review1);
         await _context.SaveChangesAsync();
 
         // Act & Assert: Попытка добавить второй отзыв от того же пользователя на тот же товар 
         // должна вызвать исключение нарушения уникальности (DbUpdateException)
-        var review2 = new Review { CustomerId = customer.Id, ProductId = product.Id, Rating = 4, Text = "Good" };
+        var review2 = new Review { AccountId = Account.Id, ProductId = product.Id, Rating = 4, Text = "Good" };
         _context.Reviews.Add(review2);
 
         var act = () => _context.SaveChangesAsync();

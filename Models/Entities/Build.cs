@@ -6,11 +6,9 @@ namespace PcShop.Models.Entities;
 public class Build
 {
     public int Id { get; set; }
-    public int CustomerId { get; set; }
-    public Customer? Customer { get; set; }
+    public int AccountId { get; set; }
+    public Account? Account { get; set; }
 
-    public string Name { get; set; } = "Моя новая сборка";
-    public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<BuildItem> Items { get; set; } = new List<BuildItem>();
@@ -27,5 +25,4 @@ public class BuildItem
     public Product? Product { get; set; }
 
     public int Quantity { get; set; } = 1;
-    public bool IsLocked { get; set; }
 }

@@ -22,7 +22,7 @@ public class OrderController : Controller
         var order = await _db.Orders
             .Include(o => o.Items)
             .ThenInclude(oi => oi.Product)
-            .FirstOrDefaultAsync(o => o.Id == id && o.CustomerId == userId);
+            .FirstOrDefaultAsync(o => o.Id == id && o.AccountId == userId);
 
         if (order == null)
             return NotFound();
@@ -42,7 +42,7 @@ public class OrderController : Controller
         var userId = GetCurrentUserId();
 
         var orders = await _db.Orders
-            .Where(o => o.CustomerId == userId)
+            .Where(o => o.AccountId == userId)
             .Include(o => o.Items)
             .OrderByDescending(o => o.CreatedAt)
             .Select(o => new OrderHistoryViewModel

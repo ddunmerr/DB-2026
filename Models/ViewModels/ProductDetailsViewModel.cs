@@ -19,5 +19,5 @@ public class ReviewItemViewModel
     public string Text { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public string AuthorName { get; set; } = string.Empty;
-    public int CustomerId { get; set; }
+    public int AccountId { get; set; }
 }

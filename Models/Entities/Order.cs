@@ -7,8 +7,8 @@ namespace PcShop.Models.Entities;
 public class Order
 {
     public int Id { get; set; }
-    public int CustomerId { get; set; }
-    public Customer? Customer { get; set; }
+    public int AccountId { get; set; }
+    public Account? Account { get; set; }
 
     [MaxLength(50)]
     public string Status { get; set; } = "new";

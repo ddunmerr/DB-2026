@@ -44,7 +44,7 @@ public class AdminController : Controller
     // 2. СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ТОВАРА
     public async Task<IActionResult> Edit(int? id)
     {
-        ViewBag.Categories = new SelectList(await _db.Categories.Where(c => c.ParentId != null).ToListAsync(), "Id", "Title");
+        ViewBag.Categories = new SelectList("Id", "Title");
 
         if (id == null) return View(new ProductEditViewModel());
 
@@ -71,7 +71,7 @@ public class AdminController : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewBag.Categories = new SelectList(await _db.Categories.Where(c => c.ParentId != null).ToListAsync(), "Id", "Title", model.CategoryId);
+            ViewBag.Categories = new SelectList(await _db.Categories.ToListAsync(), "Id", "Title", model.CategoryId);
             return View(model);
         }
 
@@ -139,7 +139,7 @@ public class AdminController : Controller
     public async Task<IActionResult> Orders()
     {
         var orders = await _db.Orders
-            .Include(o => o.Customer)
+            .Include(o => o.Account)
             .Include(o => o.Items)
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();

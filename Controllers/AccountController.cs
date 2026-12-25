@@ -25,27 +25,27 @@ public class AccountController : Controller
             return View(model);
 
         // Проверяем, существует ли email
-        if (await _db.Customers.AnyAsync(c => c.Email == model.Email))
+        if (await _db.Accounts.AnyAsync(c => c.Email == model.Email))
         {
             ModelState.AddModelError("Email", "Пользователь с таким email уже существует");
             return View(model);
         }
 
         // Создаём пользователя
-        var customer = new Customer
+        var Account = new Account
         {
             Email = model.Email,
             Name = model.Name,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
-            Role = "customer",
+            Role = "Account",
             CreatedAt = DateTime.UtcNow
         };
 
-        _db.Customers.Add(customer);
+        _db.Accounts.Add(Account);
         await _db.SaveChangesAsync();
 
         // Автоматический вход после регистрации
-        await LoginUser(customer);
+        await LoginUser(Account);
 
         return RedirectToAction("Index", "Home");
     }
@@ -59,7 +59,7 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var user = await _db.Customers.FirstOrDefaultAsync(u => u.Email == model.Email);
+        var user = await _db.Accounts.FirstOrDefaultAsync(u => u.Email == model.Email);
 
         if (user != null && BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
         {
@@ -94,14 +94,14 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    private async Task LoginUser(Customer customer)
+    private async Task LoginUser(Account Account)
     {
         var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, customer.Id.ToString()),
-            new Claim(ClaimTypes.Name, customer.Name),
-            new Claim(ClaimTypes.Email, customer.Email),
-            new Claim(ClaimTypes.Role, customer.Role)
+            new Claim(ClaimTypes.NameIdentifier, Account.Id.ToString()),
+            new Claim(ClaimTypes.Name, Account.Name),
+            new Claim(ClaimTypes.Email, Account.Email),
+            new Claim(ClaimTypes.Role, Account.Role)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -113,7 +113,7 @@ public class AccountController : Controller
             new AuthenticationProperties { IsPersistent = true });
 
         // Сохраняем UserId в сессию для быстрого доступа
-        HttpContext.Session.SetInt32("UserId", customer.Id);
+        HttpContext.Session.SetInt32("UserId", Account.Id);
     }
 }
 
